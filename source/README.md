@@ -16,7 +16,7 @@ Mali gumb ◀ BACK je dolje lijevo na svakom ekranu.
   - `cl`: klik na sliku, `m` = slika (`plant`, `relief`, `rijeka`), `a` = cilj (`data-t`), `sh` = naziv za prikaz.
 - **Zone**: `priroda`, `plaza`, `grad`, `rijeka`, `svemir`. Svaka ima svoju pozadinu, rupe u stazi i svoju melodiju (`SONGS`).
 - **LIMIT**: vrijeme razine (300 s = 20 s po zadatku). Ostatak sekundi postaje bonus bodovi.
-- **PREVIEW**: `true` otključa sve razine za pregled. Prije nego igru dobiju djeca postavi na `false`.
+- **Otključavanje**: prve dvije razine su otvorene (`OPEN_START=2`), ostale se otvaraju redom. Za pregled svega dodaj `#preview` na kraj poveznice (npr. `.../MAniMali/#preview`).
 - **Velika slagalica** (`startGrand`): odabir junaka, 48 komada (30 na mobitelu), džoker 🪄 s 10 pomoći u kojem mali junak sam odnese komad na mjesto.
 - **Moja škola**: Moj razred (dijete upiše imena prijatelja iz razreda i odabere im životinju; oni pomažu i navijaju u igri i stoje na diplomi) i Zbirka životinja (30 prijatelja).
 - **Junaci** `CH`: Ovca Vunka, Mačka Mica, Orka Oki, Vuk Vuki, Hrt Hitko. Pri odabiru kažu "hu-hu!" i svoj zvuk (`heroVoice`).
