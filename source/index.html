@@ -345,7 +345,25 @@ body.land #diploma.on{display:grid;grid-template-columns:minmax(0,62%) minmax(0,
 body.land #diploma .dip{grid-column:1;grid-row:1/4}
 body.land #diploma>h2,body.land #diploma>.choice,body.land #diploma>#dBack{grid-column:2}
 body.land #diploma .choice{grid-template-columns:1fr 1fr}
-body.phone .card{width:100%;max-width:none}body.phone .tok{font-size:14px;max-width:min(230px,64%);padding:4px 12px 4px 4px;gap:6px}body.phone .tok b{width:30px;height:30px;font-size:16px}
+/* diploma na mobitelu: zbijeno, bez smanjivanja, najmanji tekst 14px */
+body.phone .dip{flex-flow:row wrap;justify-content:center;align-items:center;column-gap:8px;row-gap:3px;border-width:6px;padding:8px 10px}
+body.phone .dip>*{flex:1 1 100%}
+body.phone .dip>svg:not(.wm){flex:0 0 50px;width:50px!important;height:50px}
+body.phone .dip .nm{flex:0 1 auto;font-size:26px}
+body.phone .dip h2{font-size:18px!important}
+body.phone .dip>p{font-size:15px;line-height:1.2}
+body.phone .dip .dcls{font-size:15px;line-height:1.3;margin:2px 0}
+body.phone .dip .kv{flex:1 1 28%;min-width:0;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;border:2px dashed #e1e4f0;border-radius:10px;padding:3px 4px;font-size:14px;line-height:1.1}
+body.phone .dip .kv b{font-size:18px;order:-1}
+body.phone .dip .kv+p{flex:0 1 auto;margin:2px 0 0!important}
+body.phone .dip .mins{flex:0 1 auto;font-size:26px}
+body.phone .dip small{font-size:14px}
+body.phone #dChoose{font-size:20px;margin:6px 0}
+body.phone #diploma .choice button{flex-direction:row;justify-content:center;padding:6px 8px;font-size:16px;line-height:1.15;text-align:left}
+body.phone #diploma .choice svg{width:42px;height:42px;flex:none}
+body.land #diploma .dip{max-height:calc(100dvh - 12px)}
+body.land #diploma .choice{grid-template-columns:1fr!important}body.land #diploma .choice button{justify-content:flex-start}
+body.phone .card{width:100%;max-width:none}body.phone .tok{font-size:14px;max-width:min(185px,58%);min-height:40px;line-height:1.1;padding:3px 10px 3px 3px;gap:6px}body.phone .tok b{width:30px;height:30px;font-size:16px}
 body.land #grand{gap:4px}body.land #grand .gh{font-size:20px}body.land .gtop .joker{font-size:16px;padding:5px 12px}body.land .gcnt{font-size:15px;padding:4px 10px}
 body.land #grand.play{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:flex-start}
 
@@ -989,7 +1007,7 @@ function startArena(q){stopArena();const ar=$("arena");if(ar.clientWidth<ar.clie
  const holes=[...$("aholes").children].map((el,i)=>({el,s:holeS[i]}));const sh=[...ar.querySelectorAll(".tshadow")];
  const toks=[...ar.querySelectorAll(".tok")].map((el,i,a)=>({el,sh:sh[i],s:i/a.length+.03,base:(calm?70:125)*rr(.85,1.2),ph:rr(0,6),f:rr(.6,1.3),st:"run",tm:0,ev:rr(2,4),jump:0,burst:0,pause:0,sc:1,cool:1.5}));
  toks.forEach(t=>{const fire=e=>{if(e)e.preventDefault();if(R.lock||t.st==="under"||t.st==="dead"||t.sc<.5)return;answer(+t.el.dataset.o===0,t.el)};t.el.onpointerdown=fire;t.el.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")fire(e)};t.el.onclick=e=>e.preventDefault()});
- let last=performance.now();
+ let last=performance.now();const PH=document.body.classList.contains("phone");
  const frame=now=>{if(!AR)return;const dt=Math.min(.05,(now-last)/1000);last=now;const W=ar.clientWidth,H=ar.clientHeight,P=s=>{const p=path.getPointAtLength((((s%1)+1)%1)*L);return [p.x*W/1000,p.y*H/1000]};
   holes.forEach(h=>{const [x,y]=P(h.s);h.el.style.left=x+"px";h.el.style.top=y+"px"});
   toks.forEach(t=>{const c=t.el.classList;
@@ -1003,15 +1021,26 @@ function startArena(q){stopArena();const ar=$("arena");if(ar.clientWidth<ar.clie
     if(t.cool<=0)for(const h of holes){const ds=((h.s-t.s)%1+1)%1;if(ds<.012&&rnd()<.35){t.st="dive";t.tm=0;break}}
     t.sc+=(1-t.sc)*.2}
    else if(t.st==="dive"){t.tm+=dt;t.sc=Math.max(0,1-t.tm/.35);if(t.tm>=.35){t.st="under";t.tm=0;t.wait=rr(1.1,2.2)}}
-   else if(t.st==="under"){t.tm+=dt;t.sc=0;if(t.tm>=t.wait){const h=holes[Math.floor(rnd()*holes.length)];t.s=h.s+.005;t.st="rise";t.tm=0}}
+   else if(t.st==="under"){t.tm+=dt;t.sc=0;if(t.tm>=t.wait){const free=holes.filter(h=>toks.every(o=>o===t||o.st==="dead"||o.sc<.02||Math.abs(((o.s-h.s)%1+1.5)%1-.5)>.08));if(free.length){const h=free[Math.floor(rnd()*free.length)];t.s=h.s+.005;t.st="rise";t.tm=0}else t.wait+=.3}}
    else if(t.st==="rise"){t.tm+=dt;t.sc=Math.min(1,t.tm/.35);if(t.tm>=.35){t.st="run";t.cool=2.5}}
    else if(t.st==="dying"){t.tm+=dt;t.sc=Math.max(0,1-t.tm/.5);if(t.tm>.5)t.st="dead"}
    if(t.jump>0){t.jump+=dt;if(t.jump>.7)t.jump=0}
-   const jy=t.jump>0?Math.sin(Math.PI*t.jump/.7)*55:0;const [x,y]=P(t.s),d=.82+.3*(y/H),w=t.el.offsetWidth,h=t.el.offsetHeight;
-   t.el.style.transform=`translate(${(x-w/2).toFixed(1)}px,${(y-h/2-jy).toFixed(1)}px) scale(${(d*t.sc).toFixed(3)})`;t.el.style.zIndex=Math.round(y);t.el.style.visibility=t.sc<.02?"hidden":"visible";
-   t.sh.style.transform=`translate(${x.toFixed(1)}px,${(y+h*.35).toFixed(1)}px) scale(${(d*t.sc*(1-jy/110)).toFixed(3)})`;t.sh.style.visibility=t.el.style.visibility});
+   const jy=t.jump>0?Math.sin(Math.PI*t.jump/.7)*55:0;const [x,y]=P(t.s);t.d=(PH?.9+.1*(y/H):.82+.3*(y/H))*AR.k;t.w=t.el.offsetWidth;t.h=t.el.offsetHeight;t.jy=jy;t.x=x;t.y=y-jy;t.bx=x;t.by=y});
+  /* razmak: odgovori se nikad ne prekrivaju (guramo ih jedan od drugoga na ekranu) */
+  const vis=toks.filter(t=>t.sc>.02),GAP=PH?6:8;let still=false;
+  for(let it=0;it<10;it++){let moved=false;
+   for(let i=0;i<vis.length;i++)for(let j=i+1;j<vis.length;j++){const a=vis[i],b=vis[j],ka=a.d*a.sc,kb=b.d*b.sc;
+    const ox=(a.w*ka+b.w*kb)/2+GAP-Math.abs(a.x-b.x),oy=(a.h*ka+b.h*kb)/2+GAP-Math.abs(a.y-b.y);if(ox<=0||oy<=0)continue;moved=true;
+    const fa=a.el.classList.contains("good")?0:b.el.classList.contains("good")?1:.5,fb=1-fa;
+    if(oy<ox){const sg=a.y<b.y||(a.y===b.y&&i<j)?-1:1;a.y+=sg*oy*fa;b.y-=sg*oy*fb}else{const sg=a.x<b.x||(a.x===b.x&&i<j)?-1:1;a.x+=sg*ox*fa;b.x-=sg*ox*fb}}
+   vis.forEach(t=>{const k=t.d*t.sc,hw=t.w*k/2,hh=t.h*k/2;t.x=Math.max(hw,Math.min(W-hw,t.x));t.y=Math.max(hh,Math.min(H-hh,t.y))});if(!moved)break;if(it===9)still=true}
+  /* ako baš nema mjesta, sve se malo smanji (najviše do 85 %), pa se polako vrati */
+  AR.k=still?Math.max(.82,AR.k-.06):Math.min(1,AR.k+.002);
+  toks.forEach(t=>{const x=t.x,y=t.y,w=t.w,h=t.h;
+   t.el.style.transform=`translate(${(x-w/2).toFixed(1)}px,${(y-h/2).toFixed(1)}px) scale(${(t.d*t.sc).toFixed(3)})`;t.el.style.zIndex=Math.round(t.by);t.el.style.visibility=t.sc<.02?"hidden":"visible";
+   t.sh.style.transform=`translate(${x.toFixed(1)}px,${(y+t.jy+h*.35).toFixed(1)}px) scale(${(t.d*t.sc*(1-t.jy/110)).toFixed(3)})`;t.sh.style.visibility=t.el.style.visibility});
   AR.raf=requestAnimationFrame(frame)};
- AR={raf:requestAnimationFrame(frame)}}
+ AR={raf:requestAnimationFrame(frame),k:1}}
 
 /* ---------- level play ---------- */
 let R=null;
